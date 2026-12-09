@@ -1,0 +1,10 @@
+{
+  "name": "workbot",
+  "private": true,
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @workbot/web dev",
+    "build": "pnpm --filter @workbot/web build",
+    "typecheck": "pnpm -r typecheck"
+  }
+}
