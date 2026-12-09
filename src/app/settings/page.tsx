@@ -1,0 +1,25 @@
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { config } from "@/lib/config";
+
+export default function SettingsPage() {
+  return (
+    <main className="mx-auto max-w-xl p-8">
+      <Card>
+        <CardHeader>
+          <CardTitle>Settings</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <span>Environment</span>
+            <Badge>{config.environment}</Badge>
+          </div>
+          <div className="flex items-center justify-between">
+            <span>Commit</span>
+            <Badge variant="secondary">{config.commit}</Badge>
+          </div>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
