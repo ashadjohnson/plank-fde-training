@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { config } from "@/lib/config";
 
@@ -18,6 +19,16 @@ export default function SettingsPage() {
             <span>Commit</span>
             <Badge variant="secondary">{config.commit}</Badge>
           </div>
+          <a
+            href="/api/settings/export"
+            download="settings.csv"
+            className={buttonVariants({
+              variant: "outline",
+              className: "self-start",
+            })}
+          >
+            Export CSV
+          </a>
         </CardContent>
       </Card>
     </main>
