@@ -29,4 +29,14 @@ describe("/api/echo", () => {
     const body = await res.json();
     expect(body.issues[0].path).toEqual(["message"]);
   });
+
+  test("rejects a message over 1000 characters with 400", async () => {
+    const res = await POST(
+      new Request(url, {
+        method: "POST",
+        body: JSON.stringify({ message: "a".repeat(1001) }),
+      }),
+    );
+    expect(res.status).toBe(400);
+  });
 });
