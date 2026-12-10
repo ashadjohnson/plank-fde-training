@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    .bg { fill: #171717; }
+    .fg { fill: #fafafa; }
+    .eye { fill: #171717; }
+    .stem { stroke: #fafafa; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #fafafa; }
+      .fg { fill: #171717; }
+      .eye { fill: #fafafa; }
+      .stem { stroke: #171717; }
+    }
+  </style>
+  <rect class="bg" width="32" height="32" rx="7" />
+  <line class="stem" x1="16" y1="6.5" x2="16" y2="10" stroke-width="2" stroke-linecap="round" />
+  <circle class="fg" cx="16" cy="6" r="2" />
+  <rect class="fg" x="6.5" y="10" width="19" height="15" rx="4.5" />
+  <circle class="eye" cx="12" cy="17" r="2.2" />
+  <circle class="eye" cx="20" cy="17" r="2.2" />
+</svg>
