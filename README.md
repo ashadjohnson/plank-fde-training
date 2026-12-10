@@ -49,3 +49,5 @@ Conventions for contributors (and for coding agents) live in [AGENTS.md](AGENTS.
 ## Course notes
 
 The original course template README, which explains how daily verification works, is kept in [docs/course-readme.md](docs/course-readme.md).
+
+https://joinplank.com/forward-deployed-engineers

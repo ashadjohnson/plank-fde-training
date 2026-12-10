@@ -1,21 +1,12 @@
 import Link from "next/link";
 
+import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 
 export default function Home() {
   return (
     <>
-      <header className="border-b">
-        <div className="mx-auto flex max-w-3xl items-center justify-between p-4">
-          <span className="text-lg font-semibold">WorkBot</span>
-          <Link
-            href="/settings"
-            className="text-sm underline-offset-4 hover:underline"
-          >
-            Settings
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
         <h1 className="text-3xl font-semibold">WorkBot</h1>
         <p className="max-w-prose">
