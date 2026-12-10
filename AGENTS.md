@@ -46,6 +46,7 @@ Exactly one module, `src/lib/config.ts`, reads `process.env`. Everything else im
 
 - Format with Prettier and keep ESLint warnings at zero.
 - Next.js in this repo differs from older versions, so read the matching guide in `node_modules/next/dist/docs/` before writing Next.js code.
+- Claude Code tooling lives in `.claude/`: the skills `component`, `api-route`, `pre-deploy`, `ship-feature`, `pr-review` and `voice` in `.claude/skills/`; the reviewer agents `bug-hunter`, `performance-reviewer` and `security-reviewer` in `.claude/agents/`, which `pr-review` runs in parallel; and the hook script `.claude/hooks/edact-secrets.sh`, a PreToolUse script that swaps `sk_live_` keys in Bash commands for `REDACTED` and asks for approval, but is not yet registered in `.claude/settings.json` or marked executable. The one registered hook is a PostToolUse hook in `.claude/settings.json` that runs Prettier on each file after an Edit or Write.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
