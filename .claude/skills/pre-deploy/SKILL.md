@@ -30,8 +30,8 @@ Reply with a table and a verdict, and nothing else.
 
 The table has three columns: Check, Result (PASS or FAIL), and Detail (one short line).
 
-- Typecheck: PASS if the output shows no TypeScript errors. FAIL otherwise, naming the first error's file and line.
-- Tests: PASS if every test passed. FAIL otherwise, naming the failing test files or tests.
+- Typecheck: PASS only if the output ends with "exit code: 0" and shows no TypeScript errors. FAIL otherwise, naming the first error's file and line, or the failing step (for example `next typegen`) when there is no TypeScript error.
+- Tests: PASS only if the output ends with "exit code: 0" and every test passed. FAIL otherwise, naming the failing test files or tests, or the error when no test ran.
 - console.log: PASS if the output says none were found. FAIL otherwise, listing the file:line of each match.
 - Env variables: PASS if the output says "missing: none". FAIL if names are missing (list them) or if .env.example was not found.
 
