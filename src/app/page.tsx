@@ -1,7 +1,9 @@
 import Link from "next/link";
 
 import { SiteHeader } from "@/components/site-header";
+import { StatusWidget } from "@/components/status-widget";
 import { buttonVariants } from "@/components/ui/button";
+import { config } from "@/lib/config";
 
 export default function Home() {
   return (
@@ -25,6 +27,7 @@ export default function Home() {
             Health check
           </Link>
         </div>
+        <StatusWidget environment={config.environment} commit={config.commit} />
       </main>
     </>
   );
