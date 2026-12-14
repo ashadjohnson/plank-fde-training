@@ -101,6 +101,16 @@ describe("listRequests", () => {
     expect(listRequests()).toHaveLength(1);
   });
 
+  test("returns copies of each request, so editing one leaves the store alone", () => {
+    const created = createRequest({ title: "original", team: "finance" });
+    created.title = "changed";
+    listRequests()[0].status = "done";
+    expect(listRequests()[0]).toMatchObject({
+      title: "original",
+      status: "open",
+    });
+  });
+
   test("shares the list across separate module instances through globalThis", async () => {
     createRequest({ title: "shared", team: "support" });
     vi.resetModules();

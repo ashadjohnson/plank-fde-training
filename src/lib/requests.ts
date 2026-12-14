@@ -46,10 +46,12 @@ export function createRequest(input: RequestInput): WorkRequest {
     createdAt: new Date().toISOString(),
   };
   store().push(request);
-  return request;
+  return { ...request };
 }
 
-/** Returns a copy of the list, newest first. */
+/** Returns copies of the stored requests, newest first. */
 export function listRequests(): WorkRequest[] {
-  return [...store()].reverse();
+  return store()
+    .map((r) => ({ ...r }))
+    .reverse();
 }
