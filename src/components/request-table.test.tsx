@@ -34,6 +34,6 @@ test("shows one row per request, in the order given, with badges", () => {
   expect(html.indexOf("Second")).toBeLessThan(html.indexOf("First"));
   expect(html).toContain("In progress");
   expect(html).toContain("Open");
-  expect(html).toContain(">high<");
-  expect(html).toContain(">low<");
+  expect(html).toContain(">High<");
+  expect(html).toContain(">Low<");
 });

@@ -13,6 +13,12 @@ const statusVariant = {
   done: "outline",
 } as const satisfies Record<Status, string>;
 
+export const priorityLabel: Record<Priority, string> = {
+  low: "Low",
+  medium: "Normal",
+  high: "High",
+};
+
 export const statusLabel: Record<Status, string> = {
   open: "Open",
   in_progress: "In progress",
@@ -21,9 +27,7 @@ export const statusLabel: Record<Status, string> = {
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
   return (
-    <Badge variant={priorityVariant[priority]} className="capitalize">
-      {priority}
-    </Badge>
+    <Badge variant={priorityVariant[priority]}>{priorityLabel[priority]}</Badge>
   );
 }
 

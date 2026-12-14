@@ -12,12 +12,6 @@ import {
 } from "@/components/ui/table";
 import type { WorkRequest } from "@/lib/requests";
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
-
 /** The requests in a table, in the order given, or an empty state. */
 export function RequestTable({ requests }: { requests: WorkRequest[] }) {
   if (requests.length === 0) {
@@ -38,11 +32,10 @@ export function RequestTable({ requests }: { requests: WorkRequest[] }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Title</TableHead>
+          <TableHead>Request</TableHead>
           <TableHead>Team</TableHead>
           <TableHead>Priority</TableHead>
           <TableHead>Status</TableHead>
-          <TableHead className="text-right">Created (UTC)</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -55,9 +48,6 @@ export function RequestTable({ requests }: { requests: WorkRequest[] }) {
             </TableCell>
             <TableCell>
               <StatusBadge status={r.status} />
-            </TableCell>
-            <TableCell className="text-right text-muted-foreground">
-              {dateFormat.format(new Date(r.createdAt))}
             </TableCell>
           </TableRow>
         ))}
