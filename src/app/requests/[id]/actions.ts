@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 
 import { statusInput, updateRequestStatus } from "@/lib/requests";
 
@@ -18,8 +18,9 @@ export async function changeStatus(
   if (!updateRequestStatus(id, parsed.data)) {
     return { error: "This request no longer exists." };
   }
-  // The detail page, the list and the admin overview all show the status.
-  revalidatePath(`/requests/${id}`);
+  // Rerender this detail page, and drop cached copies of the other pages
+  // that show the status.
+  refresh();
   revalidatePath("/requests");
   revalidatePath("/admin");
   return {};

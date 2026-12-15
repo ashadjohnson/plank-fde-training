@@ -26,12 +26,7 @@ async function Request({
   return (
     <>
       <RequestDetail request={request} />
-      {/* Keyed by status so the select shows the saved value after a change. */}
-      <StatusForm
-        key={request.status}
-        id={request.id}
-        status={request.status}
-      />
+      <StatusForm id={request.id} status={request.status} />
     </>
   );
 }
