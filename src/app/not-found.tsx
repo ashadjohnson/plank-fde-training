@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
+    <main className="mx-auto flex max-w-5xl flex-col gap-6 p-8">
       <p className="text-sm text-muted-foreground">404</p>
       <h1 className="text-3xl font-semibold">Page not found</h1>
       <p className="max-w-prose">

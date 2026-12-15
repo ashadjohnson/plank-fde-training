@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 import {
+  countByStatus,
   createRequest,
   listRequests,
   priorities,
@@ -116,5 +117,17 @@ describe("listRequests", () => {
     vi.resetModules();
     const fresh = await import("./requests");
     expect(fresh.listRequests().map((r) => r.title)).toEqual(["shared"]);
+  });
+});
+
+describe("countByStatus", () => {
+  test("returns zero for every status before anything is created", () => {
+    expect(countByStatus()).toEqual({ open: 0, in_progress: 0, done: 0 });
+  });
+
+  test("counts each stored request under its status", () => {
+    createRequest({ title: "a", team: "support" });
+    createRequest({ title: "b", team: "finance" });
+    expect(countByStatus()).toEqual({ open: 2, in_progress: 0, done: 0 });
   });
 });
