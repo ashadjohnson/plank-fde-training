@@ -15,7 +15,10 @@ export default function Home() {
           more of their time on the cases that need judgment.
         </p>
         <div className="flex gap-3">
-          <Link href="/settings" className={buttonVariants({ size: "lg" })}>
+          <Link
+            href="/admin/settings"
+            className={buttonVariants({ size: "lg" })}
+          >
             Settings
           </Link>
           <Link

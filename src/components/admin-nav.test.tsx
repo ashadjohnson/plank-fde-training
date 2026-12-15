@@ -7,5 +7,5 @@ test("AdminNav links to the overview and settings", () => {
   const html = renderToStaticMarkup(<AdminNav />);
   expect(html).toContain('aria-label="Admin"');
   expect(html).toMatch(/href="\/admin"[^>]*>Overview</);
-  expect(html).toMatch(/href="\/settings"[^>]*>Settings</);
+  expect(html).toMatch(/href="\/admin\/settings"[^>]*>Settings</);
 });
