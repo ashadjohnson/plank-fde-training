@@ -35,5 +35,7 @@ test("shows one row per request, in the order given, with badges", () => {
   expect(html).toContain("In progress");
   expect(html).toContain("Open");
   expect(html).toContain(">High<");
+  expect(html).toContain('href="/requests/2"');
+  expect(html).toContain('href="/requests/1"');
   expect(html).toContain(">Low<");
 });
