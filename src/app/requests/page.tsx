@@ -3,22 +3,50 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { RequestFilterLinks } from "@/components/request-filters";
 import { RequestTable } from "@/components/request-table";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  filterHref,
+  filterRequests,
+  parseFilters,
+} from "@/lib/request-filters";
 import { listRequests } from "@/lib/requests";
 
 export const metadata: Metadata = {
   title: "Requests",
 };
 
-async function Requests() {
+async function Requests({
+  searchParams,
+}: {
+  searchParams: PageProps<"/requests">["searchParams"];
+}) {
   // The list lives in memory, so read it per request rather than at build time.
   await connection();
-  return <RequestTable requests={listRequests()} />;
+  const filters = parseFilters(await searchParams);
+  const all = listRequests();
+  const shown = filterRequests(all, filters);
+
+  return (
+    <>
+      {all.length > 0 && <RequestFilterLinks filters={filters} />}
+      {all.length > 0 && shown.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
+          <p className="font-medium">No requests match these filters</p>
+          <Link href={filterHref({})} className={buttonVariants()}>
+            Show all requests
+          </Link>
+        </div>
+      ) : (
+        <RequestTable requests={shown} />
+      )}
+    </>
+  );
 }
 
-export default function RequestsPage() {
+export default function RequestsPage({ searchParams }: PageProps<"/requests">) {
   return (
     <>
       <SiteHeader />
@@ -35,7 +63,7 @@ export default function RequestsPage() {
         <Suspense
           fallback={<p className="text-sm text-muted-foreground">Loading…</p>}
         >
-          <Requests />
+          <Requests searchParams={searchParams} />
         </Suspense>
       </main>
     </>
