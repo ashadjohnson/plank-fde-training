@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import {
   countByStatus,
   createRequest,
+  getRequest,
   listRequests,
   priorities,
   requestInput,
@@ -129,5 +130,19 @@ describe("countByStatus", () => {
     createRequest({ title: "a", team: "support" });
     createRequest({ title: "b", team: "finance" });
     expect(countByStatus()).toEqual({ open: 2, in_progress: 0, done: 0 });
+  });
+});
+
+describe("getRequest", () => {
+  test("returns a copy of the request with that id", () => {
+    const created = createRequest({ title: "find me", team: "support" });
+    const found = getRequest(created.id);
+    expect(found).toEqual(created);
+    found!.title = "changed";
+    expect(getRequest(created.id)?.title).toBe("find me");
+  });
+
+  test("returns undefined for an unknown id", () => {
+    expect(getRequest("missing")).toBeUndefined();
   });
 });

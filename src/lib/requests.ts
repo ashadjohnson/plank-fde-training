@@ -66,6 +66,12 @@ export function listRequests(): WorkRequest[] {
     .reverse();
 }
 
+/** Returns a copy of the request with this id, or undefined. */
+export function getRequest(id: string): WorkRequest | undefined {
+  const found = store().find((r) => r.id === id);
+  return found && { ...found };
+}
+
 /** How many requests are in each status, with every status present. */
 export function countByStatus(): Record<Status, number> {
   const counts = Object.fromEntries(statuses.map((s) => [s, 0])) as Record<
