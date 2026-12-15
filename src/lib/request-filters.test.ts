@@ -40,9 +40,9 @@ describe("parseFilters", () => {
   });
 
   test("ignores repeated keys and unknown keys", () => {
-    expect(
-      parseFilters({ team: ["finance", "support"], page: "2" }),
-    ).toEqual({});
+    expect(parseFilters({ team: ["finance", "support"], page: "2" })).toEqual(
+      {},
+    );
   });
 });
 
