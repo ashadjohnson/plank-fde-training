@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { RequestDetail } from "@/components/request-detail";
 import { SiteHeader } from "@/components/site-header";
+import { StatusForm } from "@/components/status-form";
 import { getRequest } from "@/lib/requests";
 
 export const metadata: Metadata = {
@@ -22,7 +23,17 @@ async function Request({
   await connection();
   const request = getRequest(id);
   if (!request) notFound();
-  return <RequestDetail request={request} />;
+  return (
+    <>
+      <RequestDetail request={request} />
+      {/* Keyed by status so the select shows the saved value after a change. */}
+      <StatusForm
+        key={request.status}
+        id={request.id}
+        status={request.status}
+      />
+    </>
+  );
 }
 
 export default function RequestPage({ params }: PageProps<"/requests/[id]">) {
