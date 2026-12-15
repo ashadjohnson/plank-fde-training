@@ -9,10 +9,20 @@ export type Priority = (typeof priorities)[number];
 export type Status = (typeof statuses)[number];
 
 export const requestInput = z.object({
-  title: z.string().trim().min(1).max(200),
-  details: z.string().trim().max(2000).default(""),
-  team: z.enum(teams),
-  priority: z.enum(priorities).default("medium"),
+  title: z
+    .string({ error: "Enter a title." })
+    .trim()
+    .min(1, "Enter a title.")
+    .max(200, "Keep the title to 200 characters or fewer."),
+  details: z
+    .string()
+    .trim()
+    .max(2000, "Keep the details to 2000 characters or fewer.")
+    .default(""),
+  team: z.enum(teams, { error: "Pick a team from the list." }),
+  priority: z
+    .enum(priorities, { error: "Pick a priority from the list." })
+    .default("medium"),
 });
 
 /** What callers pass in: details and priority may be left out. */
