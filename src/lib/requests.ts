@@ -25,6 +25,11 @@ export const requestInput = z.object({
     .default("medium"),
 });
 
+/** A status sent by a form or an API client. */
+export const statusInput = z.enum(statuses, {
+  error: "Pick a status from the list.",
+});
+
 /** What callers pass in: details and priority may be left out. */
 export type RequestInput = z.input<typeof requestInput>;
 /** The validated shape: every field is present. */
@@ -80,4 +85,20 @@ export function countByStatus(): Record<Status, number> {
   >;
   for (const r of store()) counts[r.status] += 1;
   return counts;
+}
+
+/**
+ * Sets the status of the request with this id and returns a copy of it, or
+ * undefined when there is no such request. Throws a ZodError for an unknown
+ * status.
+ */
+export function updateRequestStatus(
+  id: string,
+  status: Status,
+): WorkRequest | undefined {
+  const next = statusInput.parse(status);
+  const found = store().find((r) => r.id === id);
+  if (!found) return undefined;
+  found.status = next;
+  return { ...found };
 }

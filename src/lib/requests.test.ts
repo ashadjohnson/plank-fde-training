@@ -8,6 +8,7 @@ import {
   priorities,
   requestInput,
   teams,
+  updateRequestStatus,
 } from "./requests";
 
 beforeEach(() => {
@@ -144,5 +145,45 @@ describe("getRequest", () => {
 
   test("returns undefined for an unknown id", () => {
     expect(getRequest("missing")).toBeUndefined();
+  });
+});
+
+describe("updateRequestStatus", () => {
+  test("changes the stored status and returns a copy of the request", () => {
+    const created = createRequest({ title: "move me", team: "support" });
+    const updated = updateRequestStatus(created.id, "in_progress");
+    expect(updated).toEqual({ ...created, status: "in_progress" });
+    expect(getRequest(created.id)?.status).toBe("in_progress");
+  });
+
+  test("allows any status to follow any other, including back to open", () => {
+    const { id } = createRequest({ title: "reopen", team: "finance" });
+    updateRequestStatus(id, "done");
+    updateRequestStatus(id, "open");
+    expect(getRequest(id)?.status).toBe("open");
+  });
+
+  test("leaves other requests alone", () => {
+    const a = createRequest({ title: "a", team: "support" });
+    const b = createRequest({ title: "b", team: "support" });
+    updateRequestStatus(a.id, "done");
+    expect(getRequest(b.id)?.status).toBe("open");
+  });
+
+  test("returns undefined for an unknown id", () => {
+    expect(updateRequestStatus("missing", "done")).toBeUndefined();
+  });
+
+  test("rejects an unknown status and keeps the old one", () => {
+    const { id } = createRequest({ title: "t", team: "support" });
+    expect(() => updateRequestStatus(id, "closed" as never)).toThrow();
+    expect(getRequest(id)?.status).toBe("open");
+  });
+
+  test("returns a copy, so editing it leaves the store alone", () => {
+    const { id } = createRequest({ title: "t", team: "support" });
+    const updated = updateRequestStatus(id, "done");
+    if (updated) updated.status = "open";
+    expect(getRequest(id)?.status).toBe("done");
   });
 });
