@@ -65,3 +65,13 @@ export function listRequests(): WorkRequest[] {
     .map((r) => ({ ...r }))
     .reverse();
 }
+
+/** How many requests are in each status, with every status present. */
+export function countByStatus(): Record<Status, number> {
+  const counts = Object.fromEntries(statuses.map((s) => [s, 0])) as Record<
+    Status,
+    number
+  >;
+  for (const r of store()) counts[r.status] += 1;
+  return counts;
+}

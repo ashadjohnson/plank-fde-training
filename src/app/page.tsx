@@ -7,7 +7,7 @@ export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto flex max-w-3xl flex-col gap-6 p-8">
+      <main className="mx-auto flex max-w-5xl flex-col gap-6 p-8">
         <h1 className="text-3xl font-semibold">WorkBot</h1>
         <p className="max-w-prose">
           WorkBot automates repetitive workflows for operations, finance and

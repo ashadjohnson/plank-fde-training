@@ -12,7 +12,7 @@ type NoticeProps = {
 
 export function Notice({ title, message }: NoticeProps) {
   return (
-    <div className="mx-auto max-w-3xl p-4">
+    <div className="mx-auto max-w-5xl p-4">
       <Card role="status">
         <CardHeader>
           <CardTitle>{title}</CardTitle>
