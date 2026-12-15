@@ -6,7 +6,10 @@ export function Footer() {
       <div className="mx-auto flex max-w-5xl items-center justify-between p-4 text-sm text-muted-foreground">
         <span>WorkBot</span>
         <nav className="flex gap-4">
-          <Link href="/settings" className="underline-offset-4 hover:underline">
+          <Link
+            href="/admin/settings"
+            className="underline-offset-4 hover:underline"
+          >
             Settings
           </Link>
           <Link

@@ -14,9 +14,6 @@ export function SiteHeader() {
           <Link href="/admin" className="underline-offset-4 hover:underline">
             Admin
           </Link>
-          <Link href="/settings" className="underline-offset-4 hover:underline">
-            Settings
-          </Link>
         </nav>
       </div>
     </header>

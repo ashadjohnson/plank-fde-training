@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function SettingsPage() {
   return (
-    <main className="mx-auto max-w-xl p-8">
+    <div className="max-w-xl">
       <Card>
         <CardHeader>
           <CardTitle>Settings</CardTitle>
@@ -37,6 +37,6 @@ export default function SettingsPage() {
           </a>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export const adminLinks = [
   { href: "/admin", label: "Overview" },
-  { href: "/settings", label: "Settings" },
+  { href: "/admin/settings", label: "Settings" },
 ] as const;
 
 export function AdminNav() {
