@@ -18,8 +18,22 @@ describe("checkReadOnlySql", () => {
     "select $tag$ insert $tag$",
     "select E'it\\'s; delete' as s",
     "select created_at, deleted_at from teams",
+    "select current_setting('search_path')",
   ])("allows %s", (sql) => {
-    expect(checkReadOnlySql(sql)).toEqual({ ok: true });
+    expect(checkReadOnlySql(sql)).toMatchObject({ ok: true });
+  });
+
+  it("returns the statement without a trailing semicolon or comment", () => {
+    expect(checkReadOnlySql("  SELECT ';' ;  -- done\n")).toEqual({
+      ok: true,
+      statement: "SELECT ';'",
+      kind: "select",
+    });
+    expect(checkReadOnlySql("select 1 -- note")).toEqual({
+      ok: true,
+      statement: "select 1 -- note",
+      kind: "select",
+    });
   });
 
   it.each([
@@ -46,6 +60,16 @@ describe("checkReadOnlySql", () => {
     ["select 1 /* unclosed", /unclosed/],
     // An escaped quote in an E string does not end it, so the rest is code.
     ["select E'\\'' ; delete from teams; -- '", /one statement/],
+    ["select pg_advisory_lock(1)", /pg_advisory_lock/],
+    ["select pg_catalog.pg_try_advisory_lock(1)", /pg_try_advisory_lock/],
+    ['select "pg_advisory_lock"(1)', /pg_advisory_lock/],
+    ['select U&"pg_advisory_lock"(1)', /U&/],
+    ["select set_config('statement_timeout', '0', false)", /set_config/],
+    ["select * from dblink('db', 'delete from teams') as t(x int)", /dblink/],
+    ["select query_to_xml('select 1', true, true, '')", /query_to_xml/],
+    ["select pg_terminate_backend(123)", /pg_terminate_backend/],
+    ["select pg_read_file('/etc/passwd')", /pg_read_file/],
+    ["select pg_sleep(60)", /pg_sleep/],
     // Dollar signs inside a name are not a dollar quote.
     ["select x$b$ ; delete from teams; -- $b$", /one statement/],
   ])("refuses %s", (sql, reason) => {
