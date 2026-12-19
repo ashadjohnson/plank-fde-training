@@ -2,12 +2,28 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
-import type { DbClient, Row } from "./client";
+import { readOnlyQuery, type DbClient, type Row } from "./client";
 import { checkReadOnlySql } from "./read-only-sql";
 
 // The most rows the query tool sends back, so one SELECT cannot flood the
-// agent's context.
+// agent's context or load a whole table into memory.
 export const MAX_ROWS = 200;
+
+// SELECT and WITH run through a cursor so Postgres only produces the rows
+// that are fetched: one more than MAX_ROWS, to tell whether there were more.
+// EXPLAIN and SHOW cannot be declared as cursors, and return few rows.
+// `statement` has passed checkReadOnlySql, so it is a single read.
+async function runCapped(
+  db: DbClient,
+  statement: string,
+  kind: string,
+): Promise<Row[]> {
+  return db.readOnly(async (query) => {
+    if (kind !== "select" && kind !== "with") return query(statement);
+    await query(`declare mcp_query no scroll cursor for ${statement}`);
+    return query(`fetch forward ${MAX_ROWS + 1} from mcp_query`);
+  });
+}
 
 const SYSTEM_SCHEMAS = ["pg_catalog", "information_schema", "pg_toast"];
 
@@ -85,15 +101,13 @@ export function registerDbTools(server: McpServer, db: DbClient): void {
       if (!check.ok) return error(`Refused: ${check.reason}`);
       let rows: Row[];
       try {
-        rows = await db.readOnlyQuery(sql);
+        rows = await runCapped(db, check.statement, check.kind);
       } catch (err) {
         return error(`Query failed: ${errorMessage(err)}`);
       }
-      return text({
-        rowCount: rows.length,
-        truncated: rows.length > MAX_ROWS,
-        rows: rows.slice(0, MAX_ROWS),
-      });
+      const truncated = rows.length > MAX_ROWS;
+      if (truncated) rows = rows.slice(0, MAX_ROWS);
+      return text({ rowCount: rows.length, truncated, rows });
     },
   );
 
@@ -109,7 +123,8 @@ export function registerDbTools(server: McpServer, db: DbClient): void {
     async () => {
       let rows: Row[];
       try {
-        rows = await db.readOnlyQuery(
+        rows = await readOnlyQuery(
+          db,
           `${COLUMNS_SQL} order by c.table_schema, c.table_name, c.ordinal_position`,
           [SYSTEM_SCHEMAS],
         );
@@ -160,7 +175,8 @@ export function registerDbTools(server: McpServer, db: DbClient): void {
       const { schema, table } = splitTableName(name);
       let rows: Row[];
       try {
-        rows = await db.readOnlyQuery(
+        rows = await readOnlyQuery(
+          db,
           `${COLUMNS_SQL}
              and c.table_name = $2
              and ($3::text is null or c.table_schema = $3)

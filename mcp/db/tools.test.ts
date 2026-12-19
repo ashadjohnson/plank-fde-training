@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { pgliteClient, type DbClient } from "./client";
+import { pgliteClient, readOnlyQuery, type DbClient } from "./client";
 import { createDbServer, MAX_ROWS } from "./tools";
 
 let pg: PGlite;
@@ -82,9 +82,38 @@ describe("query", () => {
       sql: `select n from generate_series(1, ${MAX_ROWS + 5}) n`,
     });
     const body = JSON.parse(result.text);
-    expect(body.rowCount).toBe(MAX_ROWS + 5);
+    expect(body.rowCount).toBe(MAX_ROWS);
     expect(body.truncated).toBe(true);
     expect(body.rows).toHaveLength(MAX_ROWS);
+    expect(body.rows.at(-1)).toEqual({ n: MAX_ROWS });
+  });
+
+  it("stops the database at the cap instead of reading every row", async () => {
+    // Without the cursor this query would never finish.
+    const result = await call("query", {
+      sql: `with recursive t(n) as (select 1 union all select n + 1 from t)
+            select n from t;  -- runs forever unless the fetch stops it`,
+    });
+    expect(result.isError).toBe(false);
+    expect(JSON.parse(result.text).rowCount).toBe(MAX_ROWS);
+  });
+
+  it("runs EXPLAIN and SHOW", async () => {
+    const explain = await call("query", { sql: "explain select * from teams" });
+    expect(explain.isError).toBe(false);
+    expect(explain.text).toContain("Seq Scan on teams");
+    const show = await call("query", { sql: "show transaction_read_only" });
+    expect(JSON.parse(show.text).rows).toEqual([
+      { transaction_read_only: "on" },
+    ]);
+  });
+
+  it("refuses a function with effects outside the transaction", async () => {
+    const result = await call("query", {
+      sql: "select pg_advisory_lock(1)",
+    });
+    expect(result.isError).toBe(true);
+    expect(result.text).toMatch(/pg_advisory_lock/);
   });
 
   it("reports a database error as a tool error", async () => {
@@ -99,13 +128,13 @@ describe("read-only transaction", () => {
     // nextval writes to a sequence but reads as a plain SELECT, so only the
     // read-only transaction stops it.
     await expect(
-      db.readOnlyQuery("select nextval('teams_id_seq')"),
+      readOnlyQuery(db, "select nextval('teams_id_seq')"),
     ).rejects.toThrow(/read-only transaction/);
   });
 
   it("blocks a direct write", async () => {
     await expect(
-      db.readOnlyQuery("insert into teams (name) values ('Legal')"),
+      readOnlyQuery(db, "insert into teams (name) values ('Legal')"),
     ).rejects.toThrow(/read-only transaction/);
     expect(await teamCount()).toBe(3);
   });
