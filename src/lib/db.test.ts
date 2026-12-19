@@ -1,9 +1,14 @@
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 
 // Force the PGlite path even if DATABASE_URL is set in the shell.
 vi.mock("@/lib/config", () => ({ config: { databaseUrl: undefined } }));
 
 import { pickDriver, query } from "./db";
+
+// Each test gets a fresh in-memory database.
+beforeEach(() => {
+  delete (globalThis as Record<string, unknown>).__workbotDb;
+});
 
 describe("pickDriver", () => {
   test("uses postgres.js for postgres:// and postgresql:// URLs", () => {
@@ -16,6 +21,11 @@ describe("pickDriver", () => {
     expect(pickDriver("")).toBe("pglite");
     expect(pickDriver("./.pglite")).toBe("pglite");
     expect(pickDriver("memory://")).toBe("pglite");
+  });
+
+  test("throws on a URL with any other scheme", () => {
+    expect(() => pickDriver("mysql://u:p@host/db")).toThrow(/DATABASE_URL/);
+    expect(() => pickDriver("postgress://u:p@host/db")).toThrow(/DATABASE_URL/);
   });
 });
 
@@ -35,5 +45,12 @@ describe("query on PGlite", () => {
       "select body from notes order by id",
     );
     expect(rows.map((r) => r.body)).toEqual(["a", "b"]);
+  });
+
+  test("sends undefined parameters as null", async () => {
+    const rows = await query<{ v: string | null }>("select $1::text as v", [
+      undefined,
+    ]);
+    expect(rows).toEqual([{ v: null }]);
   });
 });

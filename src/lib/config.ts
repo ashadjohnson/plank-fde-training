@@ -5,5 +5,5 @@ export const config = {
    * Optional. A `postgres://` or `postgresql://` URL connects to that server;
    * anything else is a PGlite data directory, and unset means in-memory PGlite.
    */
-  databaseUrl: process.env.DATABASE_URL || undefined,
+  databaseUrl: process.env.DATABASE_URL?.trim() || undefined,
 };
